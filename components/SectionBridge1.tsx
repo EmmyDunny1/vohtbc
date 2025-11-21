@@ -1,4 +1,4 @@
-export default function SectionDivider() {
+export default function SectionBrigde1() {
   return (
     <div className="w-full py-6 flex justify-center items-center">
       <div className="

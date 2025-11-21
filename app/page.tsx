@@ -1,5 +1,7 @@
 import HeroSlider from "@/components/HeroSlider";
-import SectionBridge from "@/components/SectionBridge";
+import SectionBrigde1 from "@/components/SectionBridge1";
+import SectionBridge2 from "@/components/SectionBridge2";
+import HomeMissionVision from "@/components/HomeMissionVision";
 import Image from "next/image";
 
 
@@ -9,7 +11,9 @@ export default function Home() {
     <div>
       <main>
         <HeroSlider />
-        <SectionBridge />
+        <SectionBrigde1 />
+        <HomeMissionVision /> 
+        <SectionBridge2 />
       </main>
     </div>
   );
