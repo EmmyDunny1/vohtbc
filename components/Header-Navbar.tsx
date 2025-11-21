@@ -153,7 +153,7 @@ const Header: FC = () => {
       {/* MOBILE MENU */}
       <div
         className={`
-          md:hidden bg-white shadow-lg overflow-hidden transition-all duration-500
+          md:hidden bg-white h-full shadow-lg overflow-hidden transition-all duration-500
           ${mobileOpen ? "max-h-full opacity-100" : "max-h-0 opacity-0"}
         `}
       >
