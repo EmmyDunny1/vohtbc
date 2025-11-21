@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FC } from "react";
+import { useState, FC, useEffect } from "react";
 import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 
@@ -21,7 +21,6 @@ const Dropdown: FC<DropdownProps> = ({ label, menu, items, openMenu, toggleMenu 
       {label} <ChevronDown size={16} />
     </button>
 
-    {/* Desktop Dropdown */}
     <div
       className={`
         absolute bg-white shadow-xl rounded-md py-3 w-52 mt-3 z-40 transition-all duration-300
@@ -29,11 +28,7 @@ const Dropdown: FC<DropdownProps> = ({ label, menu, items, openMenu, toggleMenu 
       `}
     >
       {items.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className="block px-4 py-2 hover:bg-gray-100"
-        >
+        <Link key={item.href} href={item.href} className="block px-4 py-2 hover:bg-gray-100">
           {item.name}
         </Link>
       ))}
@@ -44,9 +39,19 @@ const Dropdown: FC<DropdownProps> = ({ label, menu, items, openMenu, toggleMenu 
 const Header: FC = () => {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileDropdown, setMobileDropdown] = useState<string | null>(null);
+
+  // Lock body scroll
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "auto";
+  }, [mobileOpen]);
 
   const toggleMenu = (menu: string) => {
     setOpenMenu(openMenu === menu ? null : menu);
+  };
+
+  const toggleMobileDropdown = (menu: string) => {
+    setMobileDropdown(mobileDropdown === menu ? null : menu);
   };
 
   return (
@@ -70,15 +75,15 @@ const Header: FC = () => {
         </Link>
       </div>
 
-      {/* LOGO + NAV SECTION */}
+      {/* LOGO + NAV */}
       <div className="bg-white px-6 py-3 flex justify-between items-center border-b border-gray-200">
-
+        
         {/* LOGO */}
-        <Link href="/" className="flex items-center ">
+        <Link href="/" className="flex items-center">
           <img
             src="assets/vohbtc-logo.png"
             alt="VOHTBC Logo"
-            className="w-40 h-auto"
+            className="w-40 h-auto md:w-40 -ml-2 md:ml-0"
           />
           <div className="-ml-9">
             <h1 className="font-bold text-sm text-gray-800 leading-tight">
@@ -89,7 +94,7 @@ const Header: FC = () => {
           </div>
         </Link>
 
-        {/* MOBILE TOGGLE */}
+        {/* MOBILE MENU BUTTON */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
           className="md:hidden text-gray-700"
@@ -99,10 +104,7 @@ const Header: FC = () => {
 
         {/* DESKTOP NAV */}
         <nav className="hidden md:flex gap-6 text-gray-800 font-medium">
-
-          <Link href="/" className="hover:text-[#B80000] transition ">
-            Home
-          </Link>
+          <Link href="/" className="hover:text-[#B80000] transition">Home</Link>
 
           <Dropdown
             label="About"
@@ -126,9 +128,7 @@ const Header: FC = () => {
             ]}
           />
 
-          <Link href="/library" className="hover:text-[#B80000] transition">
-            Library
-          </Link>
+          <Link href="/library" className="hover:text-[#B80000] transition">Library</Link>
 
           <Dropdown
             label="Student Resources"
@@ -140,68 +140,110 @@ const Header: FC = () => {
             ]}
           />
 
-          <Link href="/contact" className="hover:text-[#B80000] transition">
-            Contact
-          </Link>
-
-          <Link href="/portal" className="hover:text-[#B80000] transition">
-            Portal
-          </Link>
+          <Link href="/contact" className="hover:text-[#B80000] transition">Contact</Link>
+          <Link href="/portal" className="hover:text-[#B80000] transition">Portal</Link>
         </nav>
       </div>
 
-      {/* MOBILE MENU */}
+      {/* MOBILE MENU (FULL SCREEN + RESTORED LOGO & TOGGLE) */}
       <div
         className={`
-          md:hidden bg-white h-full shadow-lg overflow-hidden transition-all duration-500
-          ${mobileOpen ? "max-h-full opacity-100" : "max-h-0 opacity-0"}
+          fixed inset-0 h-screen z-50 bg-white md:hidden 
+          transition-all duration-500 ease-in-out
+          ${mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
         `}
       >
-        <div className="flex flex-col py-4 px-6 space-y-4 text-gray-800 font-medium">
 
-          <Link href="/" className="hover:text-[#B80000] transition">
+        {/* LOGO + CLOSE BUTTON INSIDE MOBILE MENU */}
+        <div className="flex justify-between items-center px-6 pt-6 pb-4 border-b border-gray-200">
+          <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center">
+            <img
+              src="assets/vohbtc-logo.png"
+              alt="VOHTBC Logo"
+              className="w-36 h-auto -ml-2"
+            />
+          </Link>
+
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="text-gray-700"
+          >
+            <X size={32} />
+          </button>
+        </div>
+
+        {/* MENU ITEMS */}
+        <div className="flex flex-col py-6 px-6 space-y-4 text-gray-800 font-medium overflow-hidden">
+
+          <Link href="/" onClick={() => setMobileOpen(false)} className="pb-2 border-b border-red-600">
             Home
           </Link>
 
-          {/* MOBILE DROPDOWNS */}
-          <details className="group">
-            <summary className="cursor-pointer flex justify-between items-center">
+          {/* ABOUT */}
+          <div className="pb-2 border-b border-red-600">
+            <button
+              onClick={() => toggleMobileDropdown("about")}
+              className="w-full flex justify-between items-center"
+            >
               About <ChevronDown size={16} />
-            </summary>
-            <div className="pl-4 mt-2 space-y-2">
-              <Link href="/about/history">History</Link>
-              <Link href="/about/mission">Mission & Vision</Link>
-              <Link href="/about/leadership">Leadership</Link>
-            </div>
-          </details>
+            </button>
 
-          <details className="group">
-            <summary className="cursor-pointer flex justify-between items-center">
+            <div
+              className={`transition-all overflow-hidden pl-4 ${
+                mobileDropdown === "about" ? "max-h-40 mt-2" : "max-h-0"
+              }`}
+            >
+              <Link href="/about/history" className="block py-1" onClick={() => setMobileOpen(false)}>History</Link>
+              <Link href="/about/mission" className="block py-1" onClick={() => setMobileOpen(false)}>Mission & Vision</Link>
+              <Link href="/about/leadership" className="block py-1" onClick={() => setMobileOpen(false)}>Leadership</Link>
+            </div>
+          </div>
+
+          {/* ACADEMICS */}
+          <div className="pb-2 border-b border-red-600">
+            <button
+              onClick={() => toggleMobileDropdown("academics")}
+              className="w-full flex justify-between items-center"
+            >
               Academics <ChevronDown size={16} />
-            </summary>
-            <div className="pl-4 mt-2 space-y-2">
-              <Link href="/academics/programs">Programmes</Link>
-            </div>
-          </details>
+            </button>
 
-          <Link href="/library" className="hover:text-[#B80000] transition">
+            <div
+              className={`transition-all overflow-hidden pl-4 ${
+                mobileDropdown === "academics" ? "max-h-40 mt-2" : "max-h-0"
+              }`}
+            >
+              <Link href="/academics/programs" className="block py-1" onClick={() => setMobileOpen(false)}>Programmes</Link>
+            </div>
+          </div>
+
+          <Link href="/library" className="pb-2 border-b border-red-600" onClick={() => setMobileOpen(false)}>
             Library
           </Link>
 
-          <details className="group">
-            <summary className="cursor-pointer flex justify-between items-center">
+          {/* STUDENT RESOURCES */}
+          <div className="pb-2 border-b border-red-600">
+            <button
+              onClick={() => toggleMobileDropdown("students")}
+              className="w-full flex justify-between items-center"
+            >
               Student Resources <ChevronDown size={16} />
-            </summary>
-            <div className="pl-4 mt-2 space-y-2">
-              <Link href="/students/portal">Forms</Link>
-            </div>
-          </details>
+            </button>
 
-          <Link href="/contact" className="hover:text-[#B80000] transition">
+            <div
+              className={`transition-all overflow-hidden pl-4 ${
+                mobileDropdown === "students" ? "max-h-40 mt-2" : "max-h-0"
+              }`}
+            >
+              <Link href="/students/portal" className="block py-1" onClick={() => setMobileOpen(false)}>Forms</Link>
+            </div>
+          </div>
+
+          <Link href="/contact" className="pb-2 border-b border-red-600" onClick={() => setMobileOpen(false)}>
             Contact
           </Link>
 
-          <Link href="/portal" className="hover:text-[#B80000] transition">
+          <Link href="/portal" className="pb-2 border-b border-red-600" onClick={() => setMobileOpen(false)}>
             Portal
           </Link>
         </div>
